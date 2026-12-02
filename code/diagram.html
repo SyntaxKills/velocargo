@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Diagrama UML de classes do sistema VeloCargo.">
+  <title>Diagrama --- VeloCargo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: Canvas;
+      color: CanvasText;
+    }
+    main {
+      max-width: 1500px;
+      margin: auto;
+    }
+    h1 {
+      margin-bottom: 6px;
+    }
+    p {
+      color: GrayText;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+    button {
+      padding: 9px 14px;
+      border: 1px solid GrayText;
+      border-radius: 8px;
+      background: Canvas;
+      color: CanvasText;
+      cursor: pointer;
+    }
+    .diagram {
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid GrayText;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #111111;
+    }
+    .mermaid {
+      min-width: 900px;
+      text-align: center;
+    }
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+    .mermaid svg text,
+    .mermaid svg tspan {
+      fill: #111111 !important;
+      color: #111111 !important;
+      opacity: 1 !important;
+    }
+    .mermaid svg .nodeLabel,
+    .mermaid svg .label,
+    .mermaid svg .edgeLabel {
+      color: #111111 !important;
+      fill: #111111 !important;
+    }
+    @media print {
+      .actions { display: none; }
+      body {
+        padding: 0;
+        background: #ffffff !important;
+        color: #111111 !important;
+      }
+      .diagram {
+        border: 0;
+        padding: 0;
+        overflow: visible;
+        background: #ffffff !important;
+      }
+      .mermaid svg {
+        background: #ffffff !important;
+      }
+      .mermaid svg text,
+      .mermaid svg tspan {
+        fill: #111111 !important;
+        color: #111111 !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Diagrama --- VeloCargo</h1>
+  <div class="actions">
+    <button type="button" onclick="window.print()">Imprimir</button>
+    <button type="button" onclick="document.documentElement.requestFullscreen?.()">Tela cheia</button>
+  </div>
+
+  <section class="diagram" aria-label="Diagrama UML de classes">
+    <pre class="mermaid">
+classDiagram
+    direction TB
+
+    class Seguravel {
+      &lt;&lt;interface&gt;&gt;
+      +calcularSeguro(): float
+      +gerarApolice(): string
+    }
+
+    class Cliente {
+      -nome: string
+      -documento: string
+      -endereco: string
+      +getNome(): string
+      +getDocumento(): string
+      +getEndereco(): string
+      +isCorporativo(): bool
+    }
+
+    class ClienteCorporativo {
+      +isCorporativo(): bool
+    }
+
+    Cliente &lt;|-- ClienteCorporativo
+
+    class Veiculo {
+      &lt;&lt;abstract&gt;&gt;
+      -placa: string
+      -modelo: string
+      -ano: int
+      -capacidadeKg: float
+      -disponivel: bool
+      +getTipo(): string*
+      +getDetalhes(): string*
+      +calcularCustoKm(): float*
+      +calcularTaxaKg(): float*
+      +podeTransportar(volumes: array, distanciaKm: float): bool
+      +setDisponivel(disponivel: bool): void
+    }
+
+    class Motocicleta {
+      -cilindradas: int
+      -bauTermico: bool
+      +getTipo(): string
+      +getDetalhes(): string
+      +calcularCustoKm(): float
+      +calcularTaxaKg(): float
+      +podeTransportar(volumes: array, distanciaKm: float): bool
+    }
+
+    class Utilitario {
+      -volumeM3: float
+      -eixoReforcado: bool
+      +getTipo(): string
+      +getDetalhes(): string
+      +calcularCustoKm(): float
+      +calcularTaxaKg(): float
+      +podeTransportar(volumes: array, distanciaKm: float): bool
+    }
+
+    class CaminhaoRefrigerado {
+      -temperaturaMinima: float
+      -certificadoSanitario: bool
+      +getTipo(): string
+      +getDetalhes(): string
+      +calcularCustoKm(): float
+      +calcularTaxaKg(): float
+      +podeTransportar(volumes: array, distanciaKm: float): bool
+    }
+
+    Veiculo &lt;|-- Motocicleta
+    Veiculo &lt;|-- Utilitario
+    Veiculo &lt;|-- CaminhaoRefrigerado
+
+    class Volume {
+      -descricao: string
+      -pesoKg: float
+      -tipo: string
+      +getDescricao(): string
+      +getPesoKg(): float
+      +getTipo(): string
+    }
+
+    class Evento {
+      -data: DateTimeImmutable
+      -descricao: string
+      +getData(): string
+      +getDescricao(): string
+    }
+
+    class Pedido {
+      -codigo: string
+      -status: string
+      -distanciaKm: float
+      -frete: float
+      -seguro: float
+      -apolice: string
+      -volumes: array
+      -historico: array
+      +adicionarVolume(volume: Volume): void
+      +getPesoTotal(): float
+      +setVeiculo(veiculo: Veiculo): void
+      +mudarStatus(status: string): void
+      +adicionarEvento(descricao: string): void
+      +exigeSeguro(): bool
+      +calcularSeguro(): float
+      +gerarApolice(): string
+    }
+
+    Pedido ..|&gt; Seguravel
+    Pedido "1" --&gt; "1" Cliente : remetente
+    Pedido "0..*" --&gt; "0..1" Veiculo : alocacao
+    Pedido "1" *-- "1..*" Volume : contem
+    Pedido "1" *-- "0..*" Evento : historico
+
+    class Precificacao {
+      +calcular(pedido: Pedido): array
+    }
+
+    Precificacao ..&gt; Pedido : calcula
+    Precificacao ..&gt; Veiculo : consulta custos
+
+    class VeloCargo {
+      -veiculos: array
+      -clientes: array
+      -pedidos: array
+      -proximoCodigo: int
+      -precificacao: Precificacao
+      +executar(): void
+    }
+
+    VeloCargo o-- Veiculo : frota
+    VeloCargo o-- Cliente : clientes
+    VeloCargo o-- Pedido : pedidos
+    VeloCargo --&gt; Precificacao : utiliza
+    </pre>
+  </section>
+</main>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    themeVariables: {
+      background: '#ffffff',
+      primaryColor: '#f8fafc',
+      primaryTextColor: '#111111',
+      primaryBorderColor: '#111111',
+      lineColor: '#334155',
+      secondaryColor: '#f1f5f9',
+      tertiaryColor: '#ffffff'
+    },
+    securityLevel: 'strict',
+    class: {
+      useMaxWidth: true,
+      htmlLabels: false
+    }
+  });
+
+  await mermaid.run({ querySelector: '.mermaid' });
+</script>
+</body>
+</html>
